@@ -96,5 +96,6 @@ scene.render.engine='BLENDER_EEVEE_NEXT' if bpy.app.version >= (4,2,0) else 'BLE
 scene.render.resolution_x=1600; scene.render.resolution_y=1100; scene.render.resolution_percentage=70
 scene.world.color=(0.16,0.16,0.16)
 scene.render.image_settings.file_format='PNG'
+scene.render.filepath='/tmp/Astoria_Caldria_Arquitectura_v01.png'
 bpy.ops.wm.save_as_mainfile(filepath="/tmp/Astoria_Caldria_Arquitectura_v01.blend")
 bpy.ops.render.render(write_still=True)
