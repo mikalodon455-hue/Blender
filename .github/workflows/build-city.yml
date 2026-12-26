@@ -1,0 +1,29 @@
+name: Build Astoria Blender City
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "blender/**"
+      - ".github/workflows/build-city.yml"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Generate architecture blockout
+        run: |
+          mkdir -p output
+          blender -b -t 2 --python blender/astoria_city.py
+          cp /tmp/Astoria_Caldria_Arquitectura_v01.blend output/
+          cp /tmp/Astoria_Caldria_Arquitectura_v01.png output/ 2>/dev/null || true
+      - name: Upload Blender project
+        uses: actions/upload-artifact@v4
+        with:
+          name: Astoria-Caldria-Blender-v01
+          path: output/
+          if-no-files-found: error
+          retention-days: 30
