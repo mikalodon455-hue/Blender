@@ -27,7 +27,8 @@ jobs:
           curl --fail --location --retry 3 --retry-all-errors "$BASE/blender-5.2.5.sha256" --output blender-5.2.5.sha256
           grep -F "$FILE" blender-5.2.5.sha256 > expected.sha256
           sha256sum --check expected.sha256
-          tar -tf "$FILE" | head -n 5
+          tar -tf "$FILE" > archive-contents.txt
+          sed -n '1,5p' archive-contents.txt
           printf 'Blender 5.2.5 LTS\nPlatform: Linux x86-64\nArchive: %s\n' "$FILE" > README-runtime.txt
       - name: Upload Blender runtime package
         uses: actions/upload-artifact@v4
