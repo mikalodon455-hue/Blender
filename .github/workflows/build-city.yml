@@ -1,29 +1,43 @@
-name: Build Astoria Blender City
+name: Prepare Blender Runtime
+
 on:
   workflow_dispatch:
   push:
     paths:
-      - "blender/**"
       - ".github/workflows/build-city.yml"
+
+permissions:
+  contents: read
+
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  package-blender:
+    name: Download and package official Blender Linux runtime
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - name: Install Blender
+      - name: Download official Blender 5.2.5 LTS distribution
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y blender
-      - name: Generate architecture blockout
-        run: |
-          mkdir -p output
-          blender -b -t 2 --python blender/astoria_city.py
-          cp /tmp/Astoria_Caldria_Arquitectura_v01.blend output/
-          cp /tmp/Astoria_Caldria_Arquitectura_v01.png output/ 2>/dev/null || true
-      - name: Upload Blender project
+          set -euo pipefail
+          mkdir -p dist
+          cd dist
+          FILE="blender-5.2.5-linux-x64.tar.xz"
+          BASE="https://download.blender.org/release/Blender5.2"
+          curl --fail --location --retry 3 --retry-all-errors "$BASE/$FILE" --output "$FILE"
+          curl --fail --location --retry 3 --retry-all-errors "$BASE/blender-5.2.5.sha256" --output blender-5.2.5.sha256
+          grep -F "$FILE" blender-5.2.5.sha256 > expected.sha256
+          sha256sum --check expected.sha256
+          tar -tf "$FILE" | head -n 5
+          printf 'Blender 5.2.5 LTS\nPlatform: Linux x86-64\nArchive: %s\n' "$FILE" > README-runtime.txt
+      - name: Upload Blender runtime package
         uses: actions/upload-artifact@v4
         with:
-          name: Astoria-Caldria-Blender-v01
-          path: output/
+          name: blender-5.2.5-linux-x64-runtime
+          path: |
+            dist/blender-5.2.5-linux-x64.tar.xz
+            dist/blender-5.2.5.sha256
+            dist/expected.sha256
+            dist/README-runtime.txt
           if-no-files-found: error
+          compression-level: 0
           retention-days: 30
