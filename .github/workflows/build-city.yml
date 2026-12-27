@@ -22,7 +22,7 @@ jobs:
           mkdir -p dist
           cd dist
           FILE="blender-5.2.5-linux-x64.tar.xz"
-          BASE="https://download.blender.org/release/Blender5.2"
+          BASE="https://mirror.blender.org/release/Blender5.2"
           curl --fail --location --retry 3 --retry-all-errors "$BASE/$FILE" --output "$FILE"
           curl --fail --location --retry 3 --retry-all-errors "$BASE/blender-5.2.5.sha256" --output blender-5.2.5.sha256
           grep -F "$FILE" blender-5.2.5.sha256 > expected.sha256
